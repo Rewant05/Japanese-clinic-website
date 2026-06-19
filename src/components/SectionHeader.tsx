@@ -1,0 +1,9 @@
+export function SectionHeader({ eyebrow, title, description, light = false }: { eyebrow: string; title: string; description?: string; light?: boolean }) {
+  return (
+    <div className={`section-header ${light ? 'section-header--light' : ''}`}>
+      <span className="section-header__eyebrow">{eyebrow}</span>
+      <h2>{title}</h2>
+      {description && <p>{description}</p>}
+    </div>
+  )
+}
