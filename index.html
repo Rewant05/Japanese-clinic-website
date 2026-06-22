@@ -8,7 +8,44 @@
     <title>真界デンタルクリニック｜歯を守るための精密歯科医療</title>
   </head>
   <body>
+    <div class="site-loader" role="status" aria-label="サイトを読み込み中">
+      <div class="site-loader__panel site-loader__panel--ink"></div>
+      <div class="site-loader__panel site-loader__panel--red"></div>
+      <div class="site-loader__content">
+        <div class="site-loader__mark" aria-hidden="true"><i></i><i></i></div>
+        <div class="site-loader__title" aria-hidden="true"><span>歯を、</span><span>守り抜く。</span></div>
+        <div class="site-loader__progress" aria-hidden="true"><i></i></div>
+        <div class="site-loader__counter" aria-hidden="true"><strong>000</strong><span>/ 100</span></div>
+      </div>
+    </div>
     <div id="root"></div>
+    <script>
+      (() => {
+        const loader = document.querySelector('.site-loader')
+        if (!loader) return
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          loader.remove()
+          return
+        }
+        document.documentElement.classList.add('is-loading')
+        const counter = loader.querySelector('.site-loader__counter strong')
+        const startedAt = performance.now()
+        const updateCounter = (now) => {
+          const progress = Math.min(1, (now - startedAt) / 1050)
+          if (counter) counter.textContent = String(Math.round(progress * 100)).padStart(3, '0')
+          if (progress < 1) requestAnimationFrame(updateCounter)
+        }
+        requestAnimationFrame(updateCounter)
+        const removeLoader = () => {
+          loader.remove()
+          document.documentElement.classList.remove('is-loading')
+        }
+        loader.addEventListener('animationend', (event) => {
+          if (event.animationName === 'loader-exit') removeLoader()
+        })
+        setTimeout(removeLoader, 1900)
+      })()
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

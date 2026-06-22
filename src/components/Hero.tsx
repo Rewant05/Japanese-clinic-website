@@ -1,15 +1,43 @@
-import { motion } from 'framer-motion'
+import { useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { siteConfig } from '../config/siteConfig'
 
 export function Hero() {
+  const heroRef = useRef<HTMLElement>(null)
+
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    let cancelled = false
+    let context: { revert: () => void } | undefined
+    const startEnhancement = () => {
+      import('gsap').then(({ gsap }) => {
+        if (cancelled || !heroRef.current) return
+        context = gsap.context(() => {
+          gsap.timeline({ defaults: { ease: 'power3.out' } })
+            .from('.hero__visual > svg', { scale: .96, rotation: -1, duration: .65 })
+            .from('.hero__cross', { scale: 0, rotation: -90, stagger: .06, duration: .3 }, '-=.4')
+        }, heroRef)
+      })
+      window.removeEventListener('pointerdown', startEnhancement)
+      window.removeEventListener('keydown', startEnhancement)
+    }
+    window.addEventListener('pointerdown', startEnhancement, { once: true, passive: true })
+    window.addEventListener('keydown', startEnhancement, { once: true })
+    return () => {
+      cancelled = true
+      window.removeEventListener('pointerdown', startEnhancement)
+      window.removeEventListener('keydown', startEnhancement)
+      context?.revert()
+    }
+  }, [])
+
   return (
-    <section className="hero">
+    <section className="hero" ref={heroRef}>
       <div className="hero__grid" aria-hidden="true" />
-      <motion.div className="hero__content container" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: .6 }}>
+      <div className="hero__content container">
         <div className="hero__copy">
-          <motion.span className="hero__eyebrow" initial={{ x: -24, opacity: 0 }} animate={{ x: 0, opacity: 1 }} transition={{ delay: .15 }}>精密治療 × 予防管理</motion.span>
-          <motion.h1 initial={{ y: 28, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: .25, duration: .55 }}>歯を、<br /><em>守り抜く。</em></motion.h1>
+          <span className="hero__eyebrow">精密治療 × 予防管理</span>
+          <h1>歯を、<br /><em>守り抜く。</em></h1>
           <p>{siteConfig.tagline}<br />精密診断と徹底した予防で、治療を繰り返さない未来へ。</p>
           <div className="hero__actions"><Link className="button button--primary" to="/contact">診療を予約する <span>↗</span></Link><a className="text-link" href="#services">診療内容を見る <span>↓</span></a></div>
         </div>
@@ -19,7 +47,7 @@ export function Hero() {
           <div className="hero__stat"><strong>98.6<small>%</small></strong><span>定期管理への<br />移行率</span></div>
           <div className="hero__badge"><span>負担を抑える治療</span><strong>痛みに配慮</strong></div>
         </div>
-      </motion.div>
+      </div>
       <div className="hero__ticker" aria-hidden="true"><span>精密歯科治療　/　予防管理　/　痛みに配慮した治療　/　</span><span>精密歯科治療　/　予防管理　/　痛みに配慮した治療　/　</span></div>
     </section>
   )

@@ -1,4 +1,3 @@
-import { AnimatePresence, motion } from 'framer-motion'
 import { useEffect, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { siteConfig } from '../config/siteConfig'
@@ -33,9 +32,8 @@ export function Navbar() {
           <span /><span />
         </button>
       </div>
-      <AnimatePresence>
         {open && (
-          <motion.div id="mobile-menu" className="mobile-menu" initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }} transition={{ duration: .24 }}>
+          <div id="mobile-menu" className="mobile-menu">
             <nav aria-label="モバイルナビゲーション">
               {siteConfig.navigation.map((item, index) => (
                 <NavLink key={item.href} to={item.href}><small>0{index + 1}</small>{item.label}<span>→</span></NavLink>
@@ -46,9 +44,8 @@ export function Navbar() {
               <a href={siteConfig.phoneHref}>{siteConfig.phone}</a>
               <span>{siteConfig.businessHours}</span>
             </div>
-          </motion.div>
+          </div>
         )}
-      </AnimatePresence>
     </header>
   )
 }
